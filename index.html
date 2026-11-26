@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El calendario de adviento de Nasila</title>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--card:#15131a;--line:#2b2733;--ink:#f3eef6;--mute:#9d94a8;--pink:#ff3d8b;--chrome:#c9ccd6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:500;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:28px 16px 48px}
+h1{font-family:'Bowlby One',Impact,'Arial Black',sans-serif;font-weight:400;font-size:clamp(2rem,8vw,3.4rem);line-height:1.05;margin:0 0 10px;letter-spacing:.5px}
+.sub{color:var(--mute);margin:0 0 22px;max-width:52ch}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px;color:var(--mute);font-size:.95rem}
+.bar button{background:none;border:1px solid var(--line);color:var(--chrome);padding:8px 14px;border-radius:999px;font:inherit;cursor:pointer}
+.bar button[aria-pressed=true]{border-color:var(--pink);color:var(--pink)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(6,1fr)}}
+.door{aspect-ratio:1;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:'Bowlby One',Impact,sans-serif;font-size:1.5rem;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;transition:transform .2s,border-color .2s}
+.door:hover{transform:rotate(-3deg) scale(1.04);border-color:var(--pink)}
+.door:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.door::before,.door::after{content:"";position:absolute;top:-6px;width:0;height:0;border:7px solid transparent;border-bottom:11px solid var(--card)}
+.door::before{left:12%}.door::after{right:12%}
+.door.locked{color:var(--mute);cursor:not-allowed}
+.door.locked:hover{transform:none;border-color:var(--line)}
+.door.open{background:var(--pink);border-color:var(--pink);color:#000;font-size:1.9rem}
+.door.open::before,.door.open::after{border-bottom-color:var(--pink)}
+.door .n{position:absolute;top:6px;left:9px;font-size:.7rem;font-family:'Nunito',sans-serif;font-weight:800}
+dialog{border:1px solid var(--pink);background:var(--card);color:var(--ink);border-radius:20px;max-width:min(92vw,440px);padding:26px 24px 22px;text-align:center}
+dialog::backdrop{background:rgba(0,0,0,.82)}
+.big{font-size:3.6rem;line-height:1}
+dialog h2{font-family:'Bowlby One',Impact,sans-serif;font-weight:400;font-size:1.3rem;margin:12px 0 8px;color:var(--pink)}
+dialog p{margin:0 0 18px;font-size:1.05rem}
+dialog button{background:var(--pink);color:#000;border:0;border-radius:999px;padding:10px 22px;font:inherit;font-weight:800;cursor:pointer}
+dialog button:focus-visible{outline:3px solid var(--chrome);outline-offset:2px}
+footer{margin-top:28px;color:var(--mute);font-size:.9rem}
+@media(prefers-reduced-motion:reduce){.door{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Calendario de adviento de Nasila 🐈‍⬛</h1>
+<p class="sub">24 puertas, 24 días de gatos, coches, negro y cierto drama con Ainhara. Una por día, sin hacer trampas (el gato te está mirando).</p>
+<div class="bar"><span id="count"></span></div>
+<div class="grid" id="grid"></div>
+<footer>Hecho con cariño por tu mejor amigo. Ainhara no ha sido consultada.</footer>
+</main>
+<dialog id="dlg"><div class="big" id="em"></div><h2 id="ti"></h2><p id="tx"></p><button id="ok">Cerrar</button></dialog>
+<script>
+var D=[
+["🐈‍⬛","Bienvenida","Un gato negro se ha cruzado en tu camino. Mala suerte para el resto: tú ya eres la jefa."],
+["🚗","Dato oficial","Tu coche tiene más personalidad que mucha gente y nunca te deja en visto. Ainhara, toma nota."],
+["💘","Alerta","Ainhara no sabe que este calendario existe. Disimula, que hoy sale su nombre."],
+["🖤","Cupón","Vale por un outfit completamente negro. Sorpresa: ya lo llevas puesto."],
+["😼","Paralelismo","Los gatos te miran fijamente por si les das comida. Tú miras el móvil por si escribe Ainhara. Mismo nivel."],
+["🏎️","Gran dilema","Hoy tu coche no da problemas. Tú sí: ¿le dices algo a Ainhara? Spoiler: sí."],
+["🎁","Premio","Hoy puedes acariciar a un gato sin permiso. El gato tendrá otra opinión."],
+["🕶️","Estilo","Gafas de sol negras de noche no te hacen misteriosa, te hacen chocar con la farola. Pero guapa."],
+["📱","Manual","Para hablar con Ainhara: 1) Respira. 2) No mandes un audio de 4 minutos. 3) Vale, mándalo."],
+["🐾","Señales","Si un gato te tira un vaso mirándote a los ojos, es amor. Como lo tuyo con Ainhara: confuso y con destrozos."],
+["⛽","Gastos","Tu coche gasta gasolina. Tú gastas neuronas pensando en Ainhara. Lo segundo no se repone en la gasolinera."],
+["🌑","Color del día","Negro. Mañana también. Pasado también. Qué sorpresa, Nasila."],
+["💌","Plantilla","«Hola, ¿sabías que los gatos duermen 16 horas? Yo no duermo desde que te conozco.» Úsala bajo tu responsabilidad."],
+["🐱","Sabiduría felina","Un gato al que no le caes bien no te lo dice: te lo demuestra con una caca fuera del arenero. Aprende a poner límites."],
+["🏁","Carrera","Tú contra el semáforo en ámbar. Pierdes siempre, pero con muchísimo estilo."],
+["😻","Plan perfecto","Ainhara + gatos + coche negro = tu domingo ideal. Que alguien se lo cuente a ella."],
+["🔧","Revisión","El mecánico dice que el ruido es «normal». El de tu corazón cuando ves a Ainhara también. Revísalo igual."],
+["🧶","Metáfora","Un gato con un ovillo de lana es tu cerebro intentando entender qué piensa Ainhara."],
+["🦇","Fama","Eres tan de negro que Batman te ha pedido el contacto de tu tienda. Dile que no, es tuya."],
+["💬","Reto","Decirle algo bonito a Ainhara sin ponerte roja. Imposible, lo sabemos. Inténtalo igual."],
+["🚙","Habilidades","Aparcar en paralelo: nivel experta. Hablarle a Ainhara: nivel tutorial de YouTube."],
+["🎄","Casi Navidad","El mejor regalo sería que Ainhara te escribiera. Plan B: un gato negro en una caja con lazo."],
+["🐈","Penúltimo","Mañana es Nochebuena: último día para soltar un «oye, Ainhara…». Después, turrón y valentía."],
+["🎅","¡Feliz Navidad, Nasila!","Que tengas gatos, coches, mucho negro y a Ainhara pronto. Te quiere tu mejor amigo, aunque seas un caso."]
+];
+var g=document.getElementById('grid'),dlg=document.getElementById('dlg'),cheat=false,opened={};
+try{opened=JSON.parse(localStorage.getItem('nasila-adv')||'{}')||{}}catch(e){opened={}}
+function unlocked(i){if(cheat)return true;var t=new Date();return t.getMonth()===11&&t.getDate()>=i}
+function save(){try{localStorage.setItem('nasila-adv',JSON.stringify(opened))}catch(e){}}
+function render(){
+g.innerHTML='';var c=0;
+D.forEach(function(d,k){var n=k+1,b=document.createElement('button');b.className='door';
+var u=unlocked(n),o=opened[n];if(o){b.className+=' open';c++;b.innerHTML='<span class="n">'+n+'</span>'+d[0]}
+else{b.textContent=n;if(!u){b.className+=' locked'}}
+b.setAttribute('aria-label','Puerta '+n+(u?'':' (aún cerrada)'));
+b.onclick=function(){
+if(!u){show('🙀','Quieta ahí','Esta puerta se abre el '+n+' de diciembre. El gato ya te ha visto intentarlo.');return}
+opened[n]=1;save();show(d[0],'Día '+n+': '+d[1],d[2]);render()};
+g.appendChild(b)});
+document.getElementById('count').textContent=c+' de 24 puertas abiertas'}
+function show(e,t,x){document.getElementById('em').textContent=e;document.getElementById('ti').textContent=t;document.getElementById('tx').textContent=x;dlg.showModal()}
+document.getElementById('ok').onclick=function(){dlg.close()};
+dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});
+render();
+</script>
+</body>
+</html>
